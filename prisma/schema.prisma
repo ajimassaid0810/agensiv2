@@ -1,0 +1,832 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  customDomain String?  @unique @map("custom_domain")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  settings              TenantSetting?
+  roles                 Role[]
+  users                 User[]
+  auditLogs             AuditLog[]
+  documentTypes         DocumentType[]
+  ranks                 Rank[]
+  principals            Principal[]
+  vessels               Vessel[]
+  documentMatrices      DocumentMatrix[]
+  documentSubmissions   DocumentSubmission[]
+  crewProfiles          CrewProfile[]
+  crewDocuments         CrewDocument[]
+  documentVerifications DocumentVerification[]
+  crewSeaServices       CrewSeaService[]
+  expiryAlerts          ExpiryAlert[]
+  assignments           Assignment[]
+  contractTemplates     ContractTemplate[]
+  generatedContracts    GeneratedContract[]
+  crewPartnerLinks      CrewPartnerLink[]
+  crewFamilyContacts    CrewFamilyContact[]
+  reportPresets         ReportPreset[]
+  exportJobs            ExportJob[]
+  candidates            Candidate[]
+  candidateRecords      CandidateRecord[]
+  crewSchedules         CrewSchedule[]
+
+  @@map("tenants")
+}
+
+model TenantSetting {
+  id                    String   @id @default(cuid())
+  tenantId              String   @unique @map("tenant_id")
+  appName               String   @default("CMS Crewing 1 Pintu") @map("app_name")
+  logoUrl               String?  @map("logo_url")
+  letterheadLogoUrl     String?  @map("letterhead_logo_url")
+  customDomain          String?  @map("custom_domain")
+  primaryColor          String   @default("#0F4C81") @map("primary_color")
+  secondaryColor        String   @default("#0EA5E9") @map("secondary_color")
+  expiryWarningDays     Int      @default(90) @map("expiry_warning_days")
+  expiryCriticalDays    Int      @default(30) @map("expiry_critical_days")
+  strictSignonGate      Boolean  @default(true) @map("strict_signon_gate")
+  sharedCrewPoolEnabled Boolean  @default(true) @map("shared_crew_pool_enabled")
+  crewCodePrefix        String   @default("CRW") @map("crew_code_prefix")
+  contractNumberPrefix  String   @default("SEA") @map("contract_number_prefix")
+  customFieldsSchema    String   @default("[]") @map("custom_fields_schema")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("tenant_settings")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  tenantId    String   @map("tenant_id")
+  code        String
+  name        String
+  description String?
+  isSystem    Boolean  @default(false) @map("is_system")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  permissions RolePermission[]
+  users       User[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@map("roles")
+}
+
+model Permission {
+  id          String  @id @default(cuid())
+  key         String  @unique
+  module      String
+  label       String
+  description String?
+  sortOrder   Int     @default(0) @map("sort_order")
+
+  roles RolePermission[]
+
+  @@index([module])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String @map("role_id")
+  permissionId String @map("permission_id")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id                   String    @id @default(cuid())
+  tenantId             String?   @map("tenant_id")
+  roleId               String?   @map("role_id")
+  isPlatformSuperadmin Boolean   @default(false) @map("is_platform_superadmin")
+  partnerAccessMode    String    @default("ALL_PARTNERS") @map("partner_access_mode")
+  fullName             String    @map("full_name")
+  email                String    @unique
+  passwordHash         String    @map("password_hash")
+  isActive             Boolean   @default(true) @map("is_active")
+  lastLoginAt          DateTime? @map("last_login_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+
+  tenant               Tenant?                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  role                 Role?                  @relation(fields: [roleId], references: [id], onDelete: SetNull)
+  auditLogs            AuditLog[]
+  verifiedDocuments    CrewDocument[]
+  checkedVerifications DocumentVerification[]
+  acknowledgedAlerts   ExpiryAlert[]
+  overriddenAssigns    Assignment[]           @relation("AssignmentOverrideBy")
+  generatedContracts   GeneratedContract[]
+  partnerAccesses      UserPartnerAccess[]
+  createdReportPresets ReportPreset[]         @relation("PresetCreatedBy")
+  exportJobs           ExportJob[]            @relation("ExportRequestedBy")
+
+  @@index([tenantId])
+  @@index([roleId])
+  @@map("users")
+}
+
+model UserPartnerAccess {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  principalId String   @map("principal_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  principal Principal @relation(fields: [principalId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, principalId])
+  @@index([principalId])
+  @@map("user_partner_access")
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  tenantId     String?  @map("tenant_id")
+  actorUserId  String?  @map("actor_user_id")
+  action       String
+  entityType   String   @map("entity_type")
+  entityId     String?  @map("entity_id")
+  metadataJson String   @default("{}") @map("metadata_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actor  User?   @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@map("audit_logs")
+}
+
+model DocumentType {
+  id                        String   @id @default(cuid())
+  tenantId                  String   @map("tenant_id")
+  code                      String
+  name                      String
+  category                  String   @default("OTHER")
+  hasExpiry                 Boolean  @default(true) @map("has_expiry")
+  supportsAuthenticityCheck Boolean  @default(false) @map("supports_authenticity_check")
+  verificationPortalUrl     String?  @map("verification_portal_url")
+  isActive                  Boolean  @default(true) @map("is_active")
+  createdAt                 DateTime @default(now()) @map("created_at")
+  updatedAt                 DateTime @updatedAt @map("updated_at")
+
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  matrices        DocumentMatrix[]
+  submissionItems SubmissionItem[]
+  crewDocuments   CrewDocument[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, category])
+  @@map("document_types")
+}
+
+model Rank {
+  id         String   @id @default(cuid())
+  tenantId   String   @map("tenant_id")
+  code       String
+  name       String
+  department String   @default("DECK")
+  sortOrder  Int      @default(100) @map("sort_order")
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  tenant              Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  matrices            DocumentMatrix[]
+  documentSubmissions DocumentSubmission[]
+  crewProfiles        CrewProfile[]
+  assignments         Assignment[]
+  candidates          Candidate[]          @relation("CandidateRank")
+  recommendedFor      Candidate[]          @relation("CandidateRecommendedRank")
+  crewSchedules       CrewSchedule[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, department])
+  @@map("ranks")
+}
+
+model Principal {
+  id        String   @id @default(cuid())
+  tenantId  String   @map("tenant_id")
+  code      String?
+  name      String
+  country   String   @default("Indonesia")
+  picName   String?  @map("pic_name")
+  picEmail  String?  @map("pic_email")
+  picPhone  String?  @map("pic_phone")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tenant              Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  vessels             Vessel[]
+  matrices            DocumentMatrix[]
+  contractTemplates   ContractTemplate[]
+  userAccesses        UserPartnerAccess[]
+  crewLinks           CrewPartnerLink[]
+  targetedSubmissions DocumentSubmission[]
+  proposedCandidates  Candidate[]          @relation("CandidateProposedPrincipal")
+  confirmedCandidates Candidate[]          @relation("CandidateConfirmedPrincipal")
+  crewSchedules       CrewSchedule[]
+
+  @@index([tenantId])
+  @@map("principals")
+}
+
+model Vessel {
+  id          String   @id @default(cuid())
+  tenantId    String   @map("tenant_id")
+  principalId String   @map("principal_id")
+  name        String
+  imoNumber   String?  @map("imo_number")
+  vesselType  String   @default("BULK_CARRIER") @map("vessel_type")
+  flag        String   @default("Indonesia")
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  tenant             Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  principal          Principal      @relation(fields: [principalId], references: [id], onDelete: Cascade)
+  assignments        Assignment[]
+  proposedCandidates Candidate[]
+  crewSchedules      CrewSchedule[]
+
+  @@index([tenantId])
+  @@index([principalId])
+  @@map("vessels")
+}
+
+model DocumentMatrix {
+  id              String   @id @default(cuid())
+  tenantId        String   @map("tenant_id")
+  scopeKey        String   @map("scope_key")
+  principalId     String?  @map("principal_id")
+  vesselType      String?  @map("vessel_type")
+  rankId          String   @map("rank_id")
+  documentTypeId  String   @map("document_type_id")
+  isMandatory     Boolean  @default(true) @map("is_mandatory")
+  minValidityDays Int      @default(180) @map("min_validity_days")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  principal    Principal?   @relation(fields: [principalId], references: [id], onDelete: Cascade)
+  rank         Rank         @relation(fields: [rankId], references: [id], onDelete: Cascade)
+  documentType DocumentType @relation(fields: [documentTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, scopeKey, rankId, documentTypeId])
+  @@index([tenantId, rankId])
+  @@map("document_matrices")
+}
+
+model DocumentSubmission {
+  id                     String    @id @default(cuid())
+  tenantId               String    @map("tenant_id")
+  targetPrincipalId      String?   @map("target_principal_id")
+  submissionCode         String    @unique @map("submission_code")
+  applicantName          String    @map("applicant_name")
+  phone                  String
+  email                  String?
+  rankId                 String?   @map("rank_id")
+  passportNoHint         String?   @map("passport_no_hint")
+  seamanBookNoHint       String?   @map("seaman_book_no_hint")
+  status                 String    @default("PENDING_REVIEW")
+  matchedCrewId          String?   @map("matched_crew_id")
+  matchConfidence        Float?    @map("match_confidence")
+  matchReason            String?   @map("match_reason")
+  resolvedCrewId         String?   @map("resolved_crew_id")
+  currentRevisionRound   Int       @default(1) @map("current_revision_round")
+  reuploadToken          String?   @unique @map("reupload_token")
+  reuploadTokenExpiresAt DateTime? @map("reupload_token_expires_at")
+  staffRequestNote       String?   @map("staff_request_note")
+  candidateId            String?   @map("candidate_id")
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  candidate       Candidate?       @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+  targetPrincipal Principal?       @relation(fields: [targetPrincipalId], references: [id], onDelete: SetNull)
+  rank            Rank?            @relation(fields: [rankId], references: [id], onDelete: SetNull)
+  matchedCrew     CrewProfile?     @relation("MatchedSubmissions", fields: [matchedCrewId], references: [id], onDelete: SetNull)
+  items           SubmissionItem[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, targetPrincipalId])
+  @@index([phone])
+  @@index([candidateId])
+  @@map("document_submissions")
+}
+
+model SubmissionItem {
+  id                 String    @id @default(cuid())
+  submissionId       String    @map("submission_id")
+  documentTypeId     String    @map("document_type_id")
+  storageKey         String?   @map("storage_key")
+  originalFilename   String?   @map("original_filename")
+  mimeType           String?   @map("mime_type")
+  fileSizeBytes      Int?      @map("file_size_bytes")
+  fileSha256         String?   @map("file_sha256")
+  revisionRound      Int       @default(1) @map("revision_round")
+  itemStatus         String    @default("UPLOADED") @map("item_status")
+  verifierNote       String?   @map("verifier_note")
+  ocrResultJson      String?   @map("ocr_result_json")
+  authenticityStatus String?   @map("authenticity_status")
+  expiryStatus       String?   @map("expiry_status")
+  detectedDocNumber  String?   @map("detected_doc_number")
+  detectedIssueDate  DateTime? @map("detected_issue_date")
+  detectedExpiryDate DateTime? @map("detected_expiry_date")
+  detectedHolderName String?   @map("detected_holder_name")
+  qrPayload          String?   @map("qr_payload")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  submission    DocumentSubmission     @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  documentType  DocumentType           @relation(fields: [documentTypeId], references: [id], onDelete: Restrict)
+  verifications DocumentVerification[]
+
+  @@index([submissionId])
+  @@index([documentTypeId])
+  @@map("submission_items")
+}
+
+model OcrCache {
+  fileSha256      String   @id @map("file_sha256")
+  engineUsed      String   @map("engine_used")
+  extractedJson   String   @map("extracted_json")
+  confidenceScore Float    @map("confidence_score")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("ocr_cache")
+}
+
+model CrewProfile {
+  id                      String    @id @default(cuid())
+  tenantId                String    @map("tenant_id")
+  crewCode                String    @map("crew_code")
+  fullName                String    @map("full_name")
+  firstName               String?   @map("first_name")
+  lastName                String?   @map("last_name")
+  gender                  String?
+  nationality             String?
+  maritalStatus           String?   @map("marital_status")
+  nationalIdNo            String?   @map("national_id_no")
+  city                    String?
+  country                 String?
+  photoStorageKey         String?   @map("photo_storage_key")
+  employeeId              String?   @map("employee_id")
+  joiningDate             DateTime? @map("joining_date")
+  phone                   String
+  email                   String?
+  currentRankId           String?   @map("current_rank_id")
+  passportNo              String?   @map("passport_no")
+  seamanBookNo            String?   @map("seaman_book_no")
+  birthPlace              String?   @map("birth_place")
+  birthDate               DateTime? @map("birth_date")
+  address                 String?
+  nextOfKinName           String?   @map("next_of_kin_name")
+  nextOfKinPhone          String?   @map("next_of_kin_phone")
+  operationalStatus       String    @default("STANDBY") @map("operational_status")
+  poolVisibility          String    @default("AGENCY_POOL") @map("pool_visibility")
+  customData              String    @default("{}") @map("custom_data")
+  createdFromSubmissionId String?   @map("created_from_submission_id")
+  createdAt               DateTime  @default(now()) @map("created_at")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
+
+  tenant             Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  currentRank        Rank?                @relation(fields: [currentRankId], references: [id], onDelete: SetNull)
+  documents          CrewDocument[]
+  seaServices        CrewSeaService[]
+  assignments        Assignment[]
+  partnerLinks       CrewPartnerLink[]
+  matchedSubmissions DocumentSubmission[] @relation("MatchedSubmissions")
+  familyContacts     CrewFamilyContact[]
+  // Recruitment applications (Candidate IDs) that were transferred into this crew record.
+  candidates         Candidate[]
+  schedules          CrewSchedule[]
+
+  @@unique([tenantId, crewCode])
+  @@index([tenantId, phone])
+  @@index([tenantId, passportNo])
+  @@index([tenantId, seamanBookNo])
+  @@map("crew_profiles")
+}
+
+model CrewFamilyContact {
+  id                 String   @id @default(cuid())
+  tenantId           String   @map("tenant_id")
+  crewId             String   @map("crew_id")
+  fullName           String   @map("full_name")
+  relationship       String
+  phone              String?
+  email              String?
+  address            String?
+  isEmergencyContact Boolean  @default(false) @map("is_emergency_contact")
+  isNextOfKin        Boolean  @default(false) @map("is_next_of_kin")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crew   CrewProfile @relation(fields: [crewId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, crewId])
+  @@map("crew_family_contacts")
+}
+
+model CrewPartnerLink {
+  id               String   @id @default(cuid())
+  tenantId         String   @map("tenant_id")
+  crewId           String   @map("crew_id")
+  principalId      String   @map("principal_id")
+  relationshipType String   @default("PRIMARY") @map("relationship_type")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crew      CrewProfile @relation(fields: [crewId], references: [id], onDelete: Cascade)
+  principal Principal   @relation(fields: [principalId], references: [id], onDelete: Cascade)
+
+  @@unique([crewId, principalId])
+  @@index([tenantId, principalId])
+  @@map("crew_partner_links")
+}
+
+model CrewDocument {
+  id                     String    @id @default(cuid())
+  tenantId               String    @map("tenant_id")
+  crewId                 String    @map("crew_id")
+  documentTypeId         String    @map("document_type_id")
+  sourceSubmissionItemId String?   @map("source_submission_item_id")
+  docNumber              String?   @map("doc_number")
+  issueDate              DateTime? @map("issue_date")
+  expiryDate             DateTime? @map("expiry_date")
+  expiryStatus           String    @default("SAFE") @map("expiry_status")
+  authenticityStatus     String    @default("NEEDS_MANUAL_CHECK") @map("authenticity_status")
+  storageKey             String    @map("storage_key")
+  isCurrent              Boolean   @default(true) @map("is_current")
+  verifiedByUserId       String?   @map("verified_by_user_id")
+  verifiedAt             DateTime  @default(now()) @map("verified_at")
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+
+  tenant        Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crew          CrewProfile            @relation(fields: [crewId], references: [id], onDelete: Cascade)
+  documentType  DocumentType           @relation(fields: [documentTypeId], references: [id], onDelete: Restrict)
+  verifiedBy    User?                  @relation(fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+  verifications DocumentVerification[]
+  expiryAlerts  ExpiryAlert[]
+
+  @@index([tenantId, crewId, isCurrent])
+  @@index([tenantId, expiryStatus])
+  @@map("crew_documents")
+}
+
+model DocumentVerification {
+  id               String   @id @default(cuid())
+  tenantId         String   @map("tenant_id")
+  submissionItemId String?  @map("submission_item_id")
+  crewDocumentId   String?  @map("crew_document_id")
+  method           String   @default("AUTO_FORMAT_QR")
+  status           String   @default("NEEDS_MANUAL_CHECK")
+  qrPayload        String?  @map("qr_payload")
+  notes            String?
+  checkedByUserId  String?  @map("checked_by_user_id")
+  checkedAt        DateTime @default(now()) @map("checked_at")
+
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  submissionItem SubmissionItem? @relation(fields: [submissionItemId], references: [id], onDelete: Cascade)
+  crewDocument   CrewDocument?   @relation(fields: [crewDocumentId], references: [id], onDelete: Cascade)
+  checkedBy      User?           @relation(fields: [checkedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([submissionItemId])
+  @@index([crewDocumentId])
+  @@map("document_verifications")
+}
+
+model CrewSeaService {
+  id          String    @id @default(cuid())
+  tenantId    String    @map("tenant_id")
+  crewId      String    @map("crew_id")
+  vesselName  String    @map("vessel_name")
+  vesselType  String    @default("BULK_CARRIER") @map("vessel_type")
+  flag        String?
+  rankName    String    @map("rank_name")
+  companyName String?   @map("company_name")
+  signOnDate  DateTime  @map("sign_on_date")
+  signOffDate DateTime? @map("sign_off_date")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  tenant Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crew   CrewProfile @relation(fields: [crewId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, crewId])
+  @@map("crew_sea_services")
+}
+
+model ExpiryAlert {
+  id                   String    @id @default(cuid())
+  tenantId             String    @map("tenant_id")
+  crewDocumentId       String    @map("crew_document_id")
+  alertLevel           String    @map("alert_level")
+  isAcknowledged       Boolean   @default(false) @map("is_acknowledged")
+  acknowledgedByUserId String?   @map("acknowledged_by_user_id")
+  acknowledgedAt       DateTime? @map("acknowledged_at")
+  createdAt            DateTime  @default(now()) @map("created_at")
+
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crewDocument   CrewDocument @relation(fields: [crewDocumentId], references: [id], onDelete: Cascade)
+  acknowledgedBy User?        @relation(fields: [acknowledgedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([crewDocumentId, alertLevel])
+  @@index([tenantId, isAcknowledged])
+  @@map("expiry_alerts")
+}
+
+model Assignment {
+  id                     String    @id @default(cuid())
+  tenantId               String    @map("tenant_id")
+  assignmentCode         String    @unique @map("assignment_code")
+  crewId                 String    @map("crew_id")
+  vesselId               String    @map("vessel_id")
+  rankId                 String    @map("rank_id")
+  plannedSignOnDate      DateTime  @map("planned_sign_on_date")
+  actualSignOnDate       DateTime? @map("actual_sign_on_date")
+  contractDurationMonths Int       @default(6) @map("contract_duration_months")
+  plannedSignOffDate     DateTime  @map("planned_sign_off_date")
+  embarkationPort        String?   @map("embarkation_port")
+  actualSignOffDate      DateTime? @map("actual_sign_off_date")
+  signOffPort            String?   @map("sign_off_port")
+  signOffReason          String?   @map("sign_off_reason")
+  readinessStatus        String    @default("INCOMPLETE") @map("readiness_status")
+  readinessScorePct      Int       @default(0) @map("readiness_score_pct")
+  readinessSnapshotJson  String    @default("[]") @map("readiness_snapshot_json")
+  overrideReason         String?   @map("override_reason")
+  overrideByUserId       String?   @map("override_by_user_id")
+  status                 String    @default("PLANNED")
+  createdAt              DateTime  @default(now()) @map("created_at")
+  updatedAt              DateTime  @updatedAt @map("updated_at")
+
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crew         CrewProfile         @relation(fields: [crewId], references: [id], onDelete: Cascade)
+  vessel       Vessel              @relation(fields: [vesselId], references: [id], onDelete: Cascade)
+  rank         Rank                @relation(fields: [rankId], references: [id], onDelete: Restrict)
+  overrideBy   User?               @relation("AssignmentOverrideBy", fields: [overrideByUserId], references: [id], onDelete: SetNull)
+  contracts    GeneratedContract[]
+  crewSchedule CrewSchedule?
+
+  @@index([tenantId, status])
+  @@index([tenantId, crewId])
+  @@map("assignments")
+}
+
+model ContractTemplate {
+  id             String   @id @default(cuid())
+  tenantId       String   @map("tenant_id")
+  principalId    String?  @map("principal_id")
+  name           String
+  templateType   String   @default("HTML_TEMPLATE") @map("template_type")
+  htmlContent    String?  @map("html_content")
+  docxStorageKey String?  @map("docx_storage_key")
+  paperSize      String   @default("A4") @map("paper_size")
+  isDefault      Boolean  @default(false) @map("is_default")
+  isActive       Boolean  @default(true) @map("is_active")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  tenant    Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  principal Principal?          @relation(fields: [principalId], references: [id], onDelete: SetNull)
+  contracts GeneratedContract[]
+
+  @@index([tenantId])
+  @@map("contract_templates")
+}
+
+model GeneratedContract {
+  id                    String   @id @default(cuid())
+  tenantId              String   @map("tenant_id")
+  assignmentId          String   @map("assignment_id")
+  templateId            String   @map("template_id")
+  contractNumber        String   @map("contract_number")
+  version               Int      @default(1)
+  wagePayloadJson       String   @default("{}") @map("wage_payload_json")
+  resolvedVariablesJson String   @default("{}") @map("resolved_variables_json")
+  pdfStorageKey         String   @map("pdf_storage_key")
+  status                String   @default("GENERATED")
+  signedPdfStorageKey   String?  @map("signed_pdf_storage_key")
+  generatedByUserId     String?  @map("generated_by_user_id")
+  generatedAt           DateTime @default(now()) @map("generated_at")
+
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  assignment  Assignment       @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  template    ContractTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  generatedBy User?            @relation(fields: [generatedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, contractNumber])
+  @@index([assignmentId])
+  @@map("generated_contracts")
+}
+
+model ReportPreset {
+  id                  String   @id @default(cuid())
+  tenantId            String   @map("tenant_id")
+  name                String
+  reportType          String   @map("report_type")
+  selectedColumnsJson String   @default("[]") @map("selected_columns_json")
+  defaultFiltersJson  String   @default("{}") @map("default_filters_json")
+  createdByUserId     String?  @map("created_by_user_id")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdBy User?  @relation("PresetCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, reportType])
+  @@map("report_presets")
+}
+
+model ExportJob {
+  id                  String   @id @default(cuid())
+  tenantId            String   @map("tenant_id")
+  requestedByUserId   String?  @map("requested_by_user_id")
+  reportType          String   @map("report_type")
+  format              String   @default("XLSX")
+  filtersJson         String   @default("{}") @map("filters_json")
+  selectedColumnsJson String   @default("[]") @map("selected_columns_json")
+  fileStorageKey      String?  @map("file_storage_key")
+  fileName            String?  @map("file_name")
+  rowCount            Int      @default(0) @map("row_count")
+  status              String   @default("READY")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  tenant      Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  requestedBy User?  @relation("ExportRequestedBy", fields: [requestedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, createdAt])
+  @@map("export_jobs")
+}
+
+/// A person in the recruitment process (one record per application, never duplicated
+/// across stages). Identified by candidateCode (Candidate ID). crewId stays NULL until the
+/// transfer to the Ship Owner; reservedCrewCode is only set at the Crew ID assignment step
+/// after the Ship Owner interview has passed and all documents are verified.
+model Candidate {
+  id                       String    @id @default(cuid())
+  tenantId                 String    @map("tenant_id")
+  candidateCode            String    @map("candidate_code")
+  // Personal data
+  firstName                String?   @map("first_name")
+  lastName                 String?   @map("last_name")
+  fullName                 String    @map("full_name")
+  birthDate                DateTime? @map("birth_date")
+  gender                   String?
+  nationality              String?
+  phone                    String
+  whatsapp                 String?
+  email                    String?
+  rankId                   String?   @map("rank_id") // Position Applied
+  previousVesselExperience String?   @map("previous_vessel_experience")
+  seaServiceExperience     String?   @map("sea_service_experience")
+  seaServiceMonths         Int?      @map("sea_service_months")
+  passportNo               String?   @map("passport_no")
+  seamanBookNo             String?   @map("seaman_book_no")
+  applicationSource        String    @default("REGISTRATION_LINK") @map("application_source")
+
+  // Pipeline. stage: REGISTERED | SCREENED | SHIP_OWNER_POOL | DOCUMENT_VERIFICATION |
+  // READY_FOR_TRANSFER | TRANSFERRED | REJECTED
+  stage                    String    @default("REGISTERED")
+  // NEW_APPLICATION | PENDING_REVIEW | UNDER_SCREENING | SHORTLISTED | REJECTED
+  applicationStatus        String    @default("NEW_APPLICATION") @map("application_status")
+  screeningResult          String    @default("PENDING") @map("screening_result")
+  screeningDate            DateTime? @map("screening_date")
+  // PENDING_INTERVIEW | INTERVIEW_SCHEDULED | PASSED | FAILED | ON_HOLD
+  internalInterviewResult  String    @default("PENDING_INTERVIEW") @map("internal_interview_result")
+  internalInterviewDate    DateTime? @map("internal_interview_date")
+  recommendedRankId        String?   @map("recommended_rank_id")
+  // Provisional Ship Owner; editable until transfer.
+  proposedPrincipalId      String?   @map("proposed_principal_id")
+  proposedVesselId         String?   @map("proposed_vessel_id")
+  // PENDING_SUBMISSION | SUBMITTED | INTERVIEW_SCHEDULED | PASSED | REJECTED | ON_HOLD | PENDING_DECISION
+  shipOwnerInterviewResult String    @default("PENDING_SUBMISSION") @map("ship_owner_interview_result")
+  shipOwnerInterviewDate   DateTime? @map("ship_owner_interview_date")
+  documentsStatus          String    @default("PENDING") @map("documents_status")
+  documentsVerifiedAt      DateTime? @map("documents_verified_at")
+  documentsVerifiedById    String?   @map("documents_verified_by_id")
+  finalApprovalStatus      String    @default("PENDING") @map("final_approval_status")
+  finalApprovedAt          DateTime? @map("final_approved_at")
+  finalApprovedById        String?   @map("final_approved_by_id")
+  confirmedPrincipalId     String?   @map("confirmed_principal_id")
+  // Crew ID assignment (before transfer). For returning crew, reservedExistingCrewId points to
+  // the existing crew record and reservedCrewCode equals its Crew ID.
+  reservedCrewCode         String?   @map("reserved_crew_code")
+  reservedExistingCrewId   String?   @map("reserved_existing_crew_id")
+  crewIdAssignedAt         DateTime? @map("crew_id_assigned_at")
+  crewIdAssignedById       String?   @map("crew_id_assigned_by_id")
+  // NULL during the entire candidate stage. Set only by the transfer step.
+  crewId                   String?   @map("crew_id")
+  linkedToExistingCrew     Boolean   @default(false) @map("linked_to_existing_crew")
+  transferredAt            DateTime? @map("transferred_at")
+  transferredById          String?   @map("transferred_by_id")
+  rejectedReason           String?   @map("rejected_reason")
+  rejectedAtStage          String?   @map("rejected_at_stage")
+  createdAt                DateTime  @default(now()) @map("created_at")
+  updatedAt                DateTime  @updatedAt @map("updated_at")
+
+  tenant             Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rank               Rank?                @relation("CandidateRank", fields: [rankId], references: [id], onDelete: SetNull)
+  recommendedRank    Rank?                @relation("CandidateRecommendedRank", fields: [recommendedRankId], references: [id], onDelete: SetNull)
+  proposedPrincipal  Principal?           @relation("CandidateProposedPrincipal", fields: [proposedPrincipalId], references: [id], onDelete: SetNull)
+  proposedVessel     Vessel?              @relation(fields: [proposedVesselId], references: [id], onDelete: SetNull)
+  confirmedPrincipal Principal?           @relation("CandidateConfirmedPrincipal", fields: [confirmedPrincipalId], references: [id], onDelete: SetNull)
+  crew               CrewProfile?         @relation(fields: [crewId], references: [id], onDelete: Restrict)
+  submissions        DocumentSubmission[]
+  records            CandidateRecord[]
+  schedules          CrewSchedule[]
+
+  @@unique([tenantId, candidateCode])
+  @@unique([tenantId, reservedCrewCode])
+  @@index([tenantId, stage])
+  @@index([tenantId, proposedPrincipalId])
+  @@index([tenantId, phone])
+  @@index([crewId])
+  @@map("candidates")
+}
+
+/// Append-only recruitment history: screening, interviews, document verification,
+/// final approval and transfer. Preserved after the candidate becomes crew.
+model CandidateRecord {
+  id          String    @id @default(cuid())
+  tenantId    String    @map("tenant_id")
+  candidateId String    @map("candidate_id")
+  // SCREENING | INTERNAL_INTERVIEW | SHIP_OWNER_INTERVIEW | DOCUMENT_VERIFICATION |
+  // FINAL_APPROVAL | CREW_ID_ASSIGNMENT | NOTE | STAGE_CHANGE
+  recordType  String    @map("record_type")
+  // SCHEDULED | PASSED | FAILED | VERIFIED | APPROVED | REJECTED | INFO
+  result      String
+  notes       String?
+  scheduledAt DateTime? @map("scheduled_at")
+  interviewer String?
+  principalId String?   @map("principal_id")
+  fromStage   String?   @map("from_stage")
+  toStage     String?   @map("to_stage")
+  detailsJson String?   @map("details_json")
+  actorUserId String?   @map("actor_user_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  candidate Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, candidateId])
+  @@map("candidate_records")
+}
+
+/// Crew Scheduling (Crew Operations). Created as PENDING_SCHEDULING when a candidate is
+/// transferred to a Ship Owner. Confirming creates/updates the Assignment (sign-on record);
+/// the crew is never marked onboard here.
+model CrewSchedule {
+  id             String    @id @default(cuid())
+  tenantId       String    @map("tenant_id")
+  crewId         String    @map("crew_id")
+  principalId    String    @map("principal_id")
+  candidateId    String?   @map("candidate_id")
+  rankId         String?   @map("rank_id")
+  vesselId       String?   @map("vessel_id")
+  signOnPort     String?   @map("sign_on_port")
+  signOffPort    String?   @map("sign_off_port")
+  signOnDate     DateTime? @map("sign_on_date")
+  signOffDate    DateTime? @map("sign_off_date")
+  // NEW_HIRE | REHIRE (from this Ship Owner's service history)
+  employmentType String    @default("NEW_HIRE") @map("employment_type")
+  // PENDING_SCHEDULING | SCHEDULED | CONFIRMED | RESCHEDULED | CANCELLED | READY_FOR_SIGN_ON
+  status         String    @default("PENDING_SCHEDULING")
+  remarks        String?
+  assignmentId   String?   @unique @map("assignment_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  crew       CrewProfile @relation(fields: [crewId], references: [id], onDelete: Cascade)
+  principal  Principal   @relation(fields: [principalId], references: [id], onDelete: Cascade)
+  candidate  Candidate?  @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+  rank       Rank?       @relation(fields: [rankId], references: [id], onDelete: SetNull)
+  vessel     Vessel?     @relation(fields: [vesselId], references: [id], onDelete: SetNull)
+  assignment Assignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, principalId, status])
+  @@index([crewId])
+  @@map("crew_schedules")
+}

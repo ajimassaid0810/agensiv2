@@ -1,0 +1,439 @@
+{
+  "permissions": [
+    {
+      "key": "dashboard:view",
+      "module": "Dashboard & Monitoring",
+      "label": "Lihat Dashboard Utama",
+      "description": "Melihat ringkasan KPI crew, antrean verifikasi, dan alert expired.",
+      "sortOrder": 10
+    },
+    {
+      "key": "expiry:view",
+      "module": "Dashboard & Monitoring",
+      "label": "Lihat Monitor Expired",
+      "description": "Melihat daftar sertifikat crew yang mendekati atau melewati masa berlaku.",
+      "sortOrder": 20
+    },
+    {
+      "key": "expiry:acknowledge",
+      "module": "Dashboard & Monitoring",
+      "label": "Tindak Lanjut Alert Expired",
+      "description": "Menandai alert expired sudah ditindaklanjuti atau meminta pembaruan dokumen.",
+      "sortOrder": 30
+    },
+    {
+      "key": "verification:view",
+      "module": "Antrean Verifikasi",
+      "label": "Lihat Antrean Kiriman Crew",
+      "description": "Membuka inbox dokumen awal yang dikirim oleh crew.",
+      "sortOrder": 40
+    },
+    {
+      "key": "verification:view_unassigned",
+      "module": "Antrean Verifikasi",
+      "label": "Lihat Antrean Umum (Belum Bertag Partner)",
+      "description": "Melihat berkas dari link umum agensi yang belum dialokasikan ke partner tertentu.",
+      "sortOrder": 45
+    },
+    {
+      "key": "verification:edit_ocr",
+      "module": "Antrean Verifikasi",
+      "label": "Review & Koreksi Hasil OCR",
+      "description": "Mengubah/mengonfirmasi nomor dokumen, tanggal terbit, dan tanggal expired hasil OCR.",
+      "sortOrder": 50
+    },
+    {
+      "key": "verification:create_crew",
+      "module": "Antrean Verifikasi",
+      "label": "Daftarkan Kiriman sebagai Kandidat",
+      "description": "Menyetujui dokumen kiriman dan mendaftarkannya ke Candidate ID (tanpa Crew ID). Crew ID hanya diterbitkan setelah final approval.",
+      "sortOrder": 60
+    },
+    {
+      "key": "verification:assign_crew",
+      "module": "Antrean Verifikasi",
+      "label": "Assign Dokumen ke Crew Existing",
+      "description": "Menempelkan dokumen dari antrean ke profil Crew yang sudah ada.",
+      "sortOrder": 70
+    },
+    {
+      "key": "verification:request_reupload",
+      "module": "Antrean Verifikasi",
+      "label": "Minta Kekurangan / Upload Ulang",
+      "description": "Menandai dokumen kurang/buram dan membuat link upload ulang manual untuk crew.",
+      "sortOrder": 80
+    },
+    {
+      "key": "recruitment:view",
+      "module": "Rekrutmen Kandidat",
+      "label": "Lihat Recruitment Management",
+      "description": "Mengakses Recruitment Management System: Candidate Database, Screened Candidates, Ship Owner Candidates dan overview.",
+      "sortOrder": 82
+    },
+    {
+      "key": "recruitment:manage",
+      "module": "Rekrutmen Kandidat",
+      "label": "Kelola Aplikasi, Screening & Interview Internal",
+      "description": "Mendaftarkan dan mengedit kandidat, screening, interview internal, menentukan Ship Owner yang diusulkan, dan submit ke Ship Owner.",
+      "sortOrder": 83
+    },
+    {
+      "key": "recruitment:shipowner_decision",
+      "module": "Rekrutmen Kandidat",
+      "label": "Keputusan Interview Ship Owner",
+      "description": "Mencatat hasil interview Ship Owner (Passed / Rejected / On Hold) untuk kandidat Ship Owner yang dipegang.",
+      "sortOrder": 84
+    },
+    {
+      "key": "recruitment:verify_documents",
+      "module": "Rekrutmen Kandidat",
+      "label": "Verifikasi Dokumen Kandidat",
+      "description": "Memverifikasi/menolak dokumen kandidat dan meminta dokumen kurang via WhatsApp.",
+      "sortOrder": 85
+    },
+    {
+      "key": "recruitment:final_approve",
+      "module": "Rekrutmen Kandidat",
+      "label": "Transfer Crew ke Ship Owner",
+      "description": "Persetujuan akhir: memindahkan kandidat ke Crew Management, Crew Operations dan Crew Scheduling Ship Owner.",
+      "sortOrder": 87
+    },
+    {
+      "key": "recruitment:assign_crew_id",
+      "module": "Rekrutmen Kandidat",
+      "label": "Assign / Konfirmasi Crew ID",
+      "description": "Menetapkan Crew ID unik (atau mengonfirmasi Crew ID lama untuk crew kembali) setelah interview Ship Owner lulus dan dokumen terverifikasi.",
+      "sortOrder": 86
+    },
+    {
+      "key": "crew:view",
+      "module": "Master Crew",
+      "label": "Lihat Database Crew",
+      "description": "Mengakses daftar master crew dan halaman profil 360 derajat.",
+      "sortOrder": 90
+    },
+    {
+      "key": "crew:view_shared_pool",
+      "module": "Master Crew",
+      "label": "Lihat Crew Standby Pool Agensi",
+      "description": "Melihat kandidat crew standby lintas partner saat kebijakan Shared Pool aktif.",
+      "sortOrder": 95
+    },
+    {
+      "key": "crew:create",
+      "module": "Master Crew",
+      "label": "Tambah Crew Manual",
+      "description": "Membuat data profil crew baru langsung dari CMS.",
+      "sortOrder": 100
+    },
+    {
+      "key": "crew:edit",
+      "module": "Master Crew",
+      "label": "Edit Profil & Sea Service Crew",
+      "description": "Memperbarui biodata, status operasional, dan riwayat berlayar crew.",
+      "sortOrder": 110
+    },
+    {
+      "key": "crew:import",
+      "module": "Master Crew",
+      "label": "Import Massal Excel/CSV",
+      "description": "Mengimpor data awal crew dalam jumlah besar dari Excel atau CSV.",
+      "sortOrder": 120
+    },
+    {
+      "key": "crew:request_update",
+      "module": "Master Crew",
+      "label": "Minta Update Dokumen Crew",
+      "description": "Mengirim link upload pembaruan dokumen dari profil crew.",
+      "sortOrder": 130
+    },
+    {
+      "key": "crew:family_view",
+      "module": "Master Crew",
+      "label": "Lihat Data Keluarga & Kontak Darurat",
+      "description": "Melihat data keluarga, kontak darurat, dan next of kin crew.",
+      "sortOrder": 131
+    },
+    {
+      "key": "crew:family_manage",
+      "module": "Master Crew",
+      "label": "Kelola Data Keluarga & Kontak Darurat",
+      "description": "Menambah, mengubah, dan menghapus data keluarga dan kontak darurat crew.",
+      "sortOrder": 132
+    },
+    {
+      "key": "document:view",
+      "module": "Dokumen & Keaslian",
+      "label": "Lihat & Preview Dokumen Crew",
+      "description": "Melihat dan mengunduh scan dokumen milik crew.",
+      "sortOrder": 140
+    },
+    {
+      "key": "document:verify_authenticity",
+      "module": "Dokumen & Keaslian",
+      "label": "Catat Verifikasi Keaslian",
+      "description": "Memvalidasi keaslian dokumen dan mencatat hasil cek portal resmi.",
+      "sortOrder": 150
+    },
+    {
+      "key": "document:view_history",
+      "module": "Dokumen & Keaslian",
+      "label": "Lihat Arsip Versi Dokumen",
+      "description": "Melihat riwayat sertifikat lama sebelum diperpanjang.",
+      "sortOrder": 160
+    },
+    {
+      "key": "assignment:view",
+      "module": "Sign-On & Gate",
+      "label": "Lihat Rencana Sign-On",
+      "description": "Melihat jadwal penempatan crew dan skor kesiapan dokumen.",
+      "sortOrder": 170
+    },
+    {
+      "key": "assignment:manage",
+      "module": "Sign-On & Gate",
+      "label": "Kelola Jadwal Sign-On",
+      "description": "Membuat dan mengubah rencana penempatan crew ke kapal.",
+      "sortOrder": 180
+    },
+    {
+      "key": "assignment:override_gate",
+      "module": "Sign-On & Gate",
+      "label": "Override Gate Kelengkapan",
+      "description": "Meloloskan sign-on secara manual dengan alasan tertulis saat strict gate aktif.",
+      "sortOrder": 190
+    },
+    {
+      "key": "assignment:request_missing",
+      "module": "Sign-On & Gate",
+      "label": "Minta Kekurangan Sign-On",
+      "description": "Mengirim permintaan upload dokumen yang kurang untuk rencana sign-on.",
+      "sortOrder": 200
+    },
+    {
+      "key": "contract_template:manage",
+      "module": "Kontrak Otomatis",
+      "label": "Kelola Template Kontrak",
+      "description": "Membuat dan mengedit template PKL/SEA dengan placeholder dinamis.",
+      "sortOrder": 210
+    },
+    {
+      "key": "contract:generate",
+      "module": "Kontrak Otomatis",
+      "label": "Generate Kontrak PDF",
+      "description": "Menerbitkan file PDF kontrak kerja laut otomatis dari assignment.",
+      "sortOrder": 220
+    },
+    {
+      "key": "contract:upload_signed",
+      "module": "Kontrak Otomatis",
+      "label": "Upload Kontrak Bertanda Tangan",
+      "description": "Mengunggah arsip kontrak yang sudah ditandatangani.",
+      "sortOrder": 230
+    },
+    {
+      "key": "report:view",
+      "module": "One-Export Report",
+      "label": "Lihat Pusat Laporan",
+      "description": "Mengakses halaman preview laporan operasional dan regulasi.",
+      "sortOrder": 240
+    },
+    {
+      "key": "report:export",
+      "module": "One-Export Report",
+      "label": "Export Excel / CSV / PDF",
+      "description": "Mengunduh laporan dari One-Export Report Center.",
+      "sortOrder": 250
+    },
+    {
+      "key": "report:manage_presets",
+      "module": "One-Export Report",
+      "label": "Kelola Preset Kolom Laporan",
+      "description": "Menyimpan template kolom laporan custom.",
+      "sortOrder": 260
+    },
+    {
+      "key": "master:view",
+      "module": "Master Data",
+      "label": "Lihat Master Data",
+      "description": "Melihat daftar jenis dokumen, rank, principal, dan kapal.",
+      "sortOrder": 270
+    },
+    {
+      "key": "master:manage",
+      "module": "Master Data",
+      "label": "Kelola Jenis Dokumen, Rank & Kapal",
+      "description": "Menambah dan mengubah master jenis dokumen, jabatan, principal, dan kapal.",
+      "sortOrder": 280
+    },
+    {
+      "key": "matrix:manage",
+      "module": "Master Data",
+      "label": "Atur Document Matrix Sign-On",
+      "description": "Menentukan dokumen wajib per rank, jenis kapal, dan principal.",
+      "sortOrder": 290
+    },
+    {
+      "key": "partner:view_all",
+      "module": "Business Partners",
+      "label": "Akses Mode Semua Partner Saya",
+      "description": "Melihat data gabungan lintas partner yang dipegang secara bersamaan.",
+      "sortOrder": 295
+    },
+    {
+      "key": "partner:manage",
+      "module": "Business Partners",
+      "label": "Kelola Portofolio Business Partner",
+      "description": "Menambah dan mengubah profil Business Partner / Principal agensi.",
+      "sortOrder": 298
+    },
+    {
+      "key": "settings:branding",
+      "module": "Pengaturan & RBAC",
+      "label": "Atur Branding White-Label",
+      "description": "Mengubah logo, nama aplikasi, warna tema, dan aturan expired klien.",
+      "sortOrder": 300
+    },
+    {
+      "key": "settings:custom_fields",
+      "module": "Pengaturan & RBAC",
+      "label": "Atur Custom Fields Klien",
+      "description": "Menambah dan mengatur field dinamis khusus kebutuhan klien.",
+      "sortOrder": 310
+    },
+    {
+      "key": "settings:users_manage",
+      "module": "Pengaturan & RBAC",
+      "label": "Kelola User & Assign Role",
+      "description": "Menambah akun staff, mengedit user, dan menentukan role serta akses partner user.",
+      "sortOrder": 320
+    },
+    {
+      "key": "settings:roles_manage",
+      "module": "Pengaturan & RBAC",
+      "label": "Kelola Role & Hak Akses (RBAC)",
+      "description": "Membuat role baru, menduplikat role, dan mengatur centang izin per modul.",
+      "sortOrder": 330
+    },
+    {
+      "key": "audit_log:view",
+      "module": "Pengaturan & RBAC",
+      "label": "Lihat Audit Log Aktivitas",
+      "description": "Memantau riwayat login, perubahan RBAC, dan aksi sensitif lainnya.",
+      "sortOrder": 340
+    }
+  ],
+  "defaultRoles": [
+    {
+      "code": "CLIENT_ADMIN",
+      "name": "Client Admin",
+      "description": "Administrator penuh di tingkat perusahaan/klien, termasuk pengaturan RBAC, user, akses partner, dan branding.",
+      "isSystem": true,
+      "permissionKeys": [
+        "*"
+      ]
+    },
+    {
+      "code": "VERIFICATOR",
+      "name": "Verifikator Dokumen",
+      "description": "Memeriksa kiriman dokumen awal crew, mengoreksi OCR, cek keaslian, membuat crew baru, assign dokumen, dan meminta upload ulang.",
+      "isSystem": false,
+      "permissionKeys": [
+        "dashboard:view",
+        "expiry:view",
+        "expiry:acknowledge",
+        "verification:view",
+        "verification:view_unassigned",
+        "verification:edit_ocr",
+        "verification:create_crew",
+        "verification:assign_crew",
+        "verification:request_reupload",
+        "crew:view",
+        "crew:view_shared_pool",
+        "crew:request_update",
+        "document:view",
+        "document:verify_authenticity",
+        "document:view_history",
+        "master:view",
+        "recruitment:view",
+        "recruitment:verify_documents"
+      ]
+    },
+    {
+      "code": "STAFF_CREWING",
+      "name": "Staff Crewing",
+      "description": "Mengelola data crew, jadwal sign-on, generate kontrak PKL/SEA, dan export laporan operasional partner yang di-handle.",
+      "isSystem": false,
+      "permissionKeys": [
+        "dashboard:view",
+        "expiry:view",
+        "expiry:acknowledge",
+        "verification:view",
+        "verification:request_reupload",
+        "crew:view",
+        "crew:view_shared_pool",
+        "crew:create",
+        "crew:edit",
+        "crew:import",
+        "crew:request_update",
+        "crew:family_view",
+        "crew:family_manage",
+        "document:view",
+        "document:view_history",
+        "assignment:view",
+        "assignment:manage",
+        "assignment:request_missing",
+        "contract:generate",
+        "contract:upload_signed",
+        "report:view",
+        "report:export",
+        "master:view",
+        "partner:view_all",
+        "recruitment:view",
+        "recruitment:manage",
+        "recruitment:verify_documents"
+      ]
+    },
+    {
+      "code": "MANAGER",
+      "name": "Manager Operasional",
+      "description": "Memantau KPI lintas partner, laporan eksekutif, audit log, dan memiliki hak override gate sign-on.",
+      "isSystem": false,
+      "permissionKeys": [
+        "dashboard:view",
+        "expiry:view",
+        "verification:view",
+        "verification:view_unassigned",
+        "crew:view",
+        "crew:view_shared_pool",
+        "document:view",
+        "document:view_history",
+        "assignment:view",
+        "assignment:override_gate",
+        "report:view",
+        "report:export",
+        "report:manage_presets",
+        "master:view",
+        "partner:view_all",
+        "audit_log:view",
+        "recruitment:view",
+        "recruitment:final_approve",
+        "recruitment:assign_crew_id",
+        "recruitment:shipowner_decision",
+        "recruitment:verify_documents",
+        "recruitment:manage"
+      ]
+    },
+    {
+      "code": "SHIPOWNER_REVIEWER",
+      "name": "Ship Owner Reviewer",
+      "description": "Pengguna dari Ship Owner: melihat kandidat yang diusulkan ke Ship Owner-nya, mencatat interview dan keputusan Passed/Rejected.",
+      "isSystem": false,
+      "permissionKeys": [
+        "recruitment:view",
+        "recruitment:shipowner_decision",
+        "document:view"
+      ]
+    }
+  ]
+}

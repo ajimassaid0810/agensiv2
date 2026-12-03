@@ -1,0 +1,48 @@
+{
+  "documentTypes": [
+    { "code": "PASSPORT", "name": "Passport", "category": "IDENTITY", "hasExpiry": true, "supportsAuthenticityCheck": false, "verificationPortalUrl": null },
+    { "code": "SEAMAN_BOOK", "name": "Seaman Book (Buku Pelaut)", "category": "IDENTITY", "hasExpiry": true, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+    { "code": "KTP", "name": "KTP (Kartu Tanda Penduduk)", "category": "IDENTITY", "hasExpiry": false, "supportsAuthenticityCheck": false, "verificationPortalUrl": null },
+    { "code": "NPWP", "name": "NPWP", "category": "IDENTITY", "hasExpiry": false, "supportsAuthenticityCheck": false, "verificationPortalUrl": null },
+
+    { "code": "COC", "name": "Certificate of Competency (COC - ANT/ATT)", "category": "CERTIFICATE_COC", "hasExpiry": true, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+    { "code": "ENDORSEMENT", "name": "Certificate of Endorsement / COR", "category": "CERTIFICATE_COC", "hasExpiry": true, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+
+    { "code": "BST", "name": "Basic Safety Training (BST)", "category": "CERTIFICATE_COP", "hasExpiry": true, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+    { "code": "AFF", "name": "Advanced Fire Fighting (AFF)", "category": "CERTIFICATE_COP", "hasExpiry": true, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+    { "code": "SCRB", "name": "Survival Craft & Rescue Boats (SCRB)", "category": "CERTIFICATE_COP", "hasExpiry": true, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+    { "code": "MFA", "name": "Medical First Aid (MFA)", "category": "CERTIFICATE_COP", "hasExpiry": true, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+    { "code": "MC", "name": "Medical Care (MC)", "category": "CERTIFICATE_COP", "hasExpiry": true, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+    { "code": "SAT", "name": "Security Awareness Training (SAT)", "category": "CERTIFICATE_COP", "hasExpiry": false, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+    { "code": "SDSD", "name": "Seafarers with Designated Security Duties (SDSD)", "category": "CERTIFICATE_COP", "hasExpiry": false, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+    { "code": "BOCT", "name": "Basic Oil & Chemical Tanker (BOCT)", "category": "CERTIFICATE_COP", "hasExpiry": true, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+    { "code": "AOT", "name": "Advanced Oil Tanker (AOT)", "category": "CERTIFICATE_COP", "hasExpiry": true, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+    { "code": "BGT", "name": "Basic Liquefied Gas Tanker (BGT)", "category": "CERTIFICATE_COP", "hasExpiry": true, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+    { "code": "WATCHKEEPING", "name": "Ratings Forming Navigational / Engine Watch", "category": "CERTIFICATE_COP", "hasExpiry": false, "supportsAuthenticityCheck": true, "verificationPortalUrl": "https://pelaut.dephub.go.id/" },
+
+    { "code": "MCU", "name": "Medical Check-Up (MCU / Kesehatan Pelaut)", "category": "MEDICAL", "hasExpiry": true, "supportsAuthenticityCheck": false, "verificationPortalUrl": null },
+    { "code": "YELLOW_FEVER", "name": "Yellow Fever / Sertifikat Vaksin", "category": "MEDICAL", "hasExpiry": true, "supportsAuthenticityCheck": false, "verificationPortalUrl": null },
+
+    { "code": "VISA", "name": "Visa / Travel Document", "category": "VISA_TRAVEL", "hasExpiry": true, "supportsAuthenticityCheck": false, "verificationPortalUrl": null }
+  ],
+  "ranks": [
+    { "code": "MASTER", "name": "Master / Captain", "department": "DECK", "sortOrder": 10 },
+    { "code": "CO", "name": "Chief Officer", "department": "DECK", "sortOrder": 20 },
+    { "code": "2O", "name": "Second Officer", "department": "DECK", "sortOrder": 30 },
+    { "code": "3O", "name": "Third Officer", "department": "DECK", "sortOrder": 40 },
+    { "code": "BOSUN", "name": "Bosun", "department": "DECK", "sortOrder": 50 },
+    { "code": "AB", "name": "Able Seaman (AB)", "department": "DECK", "sortOrder": 60 },
+    { "code": "OS", "name": "Ordinary Seaman (OS)", "department": "DECK", "sortOrder": 70 },
+
+    { "code": "CE", "name": "Chief Engineer", "department": "ENGINE", "sortOrder": 110 },
+    { "code": "2E", "name": "Second Engineer", "department": "ENGINE", "sortOrder": 120 },
+    { "code": "3E", "name": "Third Engineer", "department": "ENGINE", "sortOrder": 130 },
+    { "code": "ETO", "name": "Electro-Technical Officer (ETO)", "department": "ENGINE", "sortOrder": 140 },
+    { "code": "OILER", "name": "Oiler / Motorman", "department": "ENGINE", "sortOrder": 150 },
+    { "code": "WIPER", "name": "Wiper", "department": "ENGINE", "sortOrder": 160 },
+
+    { "code": "COOK", "name": "Chief Cook", "department": "CATERING", "sortOrder": 210 },
+    { "code": "MESSMAN", "name": "Messman / Steward", "department": "CATERING", "sortOrder": 220 }
+  ]
+}
+

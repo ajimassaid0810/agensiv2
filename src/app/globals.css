@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand-primary: #0f4c81;
+  --brand-secondary: #0ea5e9;
+}
+
+body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
